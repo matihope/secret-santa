@@ -167,6 +167,33 @@ test('full party lifecycle', async ({ browser }) => {
 	const santaPage = { Mateusz: admin, Anna: anna, Bob: bob, Celina: celina }[annaSanta]!;
 	await expect(santaPage.getByText('Warm socks')).toBeVisible();
 
+	// --- personal link: signs Celina in on a fresh device, no code or passcode
+	await admin.goto(`${partyUrl}/admin`);
+	await admin
+		.locator('li', { hasText: 'Celina Tester', has: admin.getByRole('link', { name: /Edit/ }) })
+		.getByRole('link', { name: /Edit/ })
+		.click();
+	await admin.getByRole('button', { name: 'Create personal link' }).click();
+	const linkBox = admin.getByRole('textbox', { name: 'Personal link' });
+	await expect(linkBox).toHaveValue(/\/l\/[\w-]{43}$/);
+	const link = await linkBox.inputValue();
+	const phone = await (await browser.newContext({ locale: 'en-US' })).newPage();
+	await phone.goto(link);
+	await expect(phone).toHaveURL(new RegExp(`${partyUrl}$`));
+	await phone.getByRole('button', { name: /Unwrap/ }).click();
+	expect((await phone.locator('p.font-display.text-4xl').innerText()).trim()).toBe(names.Celina);
+	await admin.goto(`${partyUrl}/admin`);
+	await expect(admin.locator('li', { hasText: 'Celina Tester' })).toContainText('personal link');
+	// turning it off kills the link and the session it created
+	await admin.goBack();
+	await admin.getByRole('button', { name: 'Turn off link' }).click();
+	await expect(admin.getByRole('button', { name: 'Create personal link' })).toBeVisible();
+	await phone.reload();
+	await expect(phone.getByText('This party is secret')).toBeVisible();
+	await phone.goto(link);
+	await expect(phone.getByText("This link doesn't work any more")).toBeVisible();
+	await phone.context().close();
+
 	// iPhone outside Safari: notifications need the home-screen app → hint + copy party link.
 	// No PushManager (as in iOS outside the app), no clipboard and no share sheet (as in some
 	// in-app browsers) → the link is offered in a text field to copy by hand.

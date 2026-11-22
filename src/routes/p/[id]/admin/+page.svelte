@@ -211,6 +211,7 @@
 								{#if !member.participates}<span>{m.spectator()}</span>{/if}
 								{#if !member.hasPasscode}<span class="text-berry">🔓 {m.no_passcode_short()}</span
 									>{/if}
+								{#if member.hasLink}<span>🔗 {m.login_link_short()}</span>{/if}
 							</p>
 						</div>
 					</div>

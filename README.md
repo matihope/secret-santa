@@ -46,6 +46,11 @@ After dark — follows the device, or pick light/dark with the switch in the hea
   you already joined in this browser.
 - **Join in seconds** — name and/or nickname, optional (but recommended) passcode, profile picture,
   wishlist. No global accounts: you join each party separately.
+- **Personal links** — the admin can add everyone up front and send each member their own
+  sign-in link (`/l/…`): one tap and they see their profile and draw, no code or passcode.
+  Links can be renewed or turned off at any time (that also signs the member out). **Treat each
+  link like a password** — whoever has it is signed in as that person. Not available for party
+  admins, who always sign in with their password.
 - **Statute builder** — creating a party walks you through a questionnaire (budget, secrecy,
   deadline, things not to buy, signed gifts, wrapping, wishlists, theme, dress code…). Answers
   become nicely worded rules; anything that doesn't apply is left out. Edit, reorder, add custom

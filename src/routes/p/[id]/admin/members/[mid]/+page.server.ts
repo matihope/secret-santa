@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { db, schema } from '#lib/server/db/index.ts';
 import { hashSecret, revokeMemberSessions } from '#lib/server/auth.ts';
 import { formString, publicMember, requireAdmin } from '#lib/server/guards.ts';
+import { newToken } from '#lib/server/ids.ts';
 import {
 	clearAvatar,
 	readNames,
@@ -28,7 +29,9 @@ function target(event: RequestEvent) {
 
 export const load: PageServerLoad = (event) => {
 	const { member } = target(event);
-	return { member: { ...publicMember(member), wishlist: member.wishlist } };
+	return {
+		member: { ...publicMember(member), wishlist: member.wishlist, loginToken: member.loginToken }
+	};
 };
 
 export const actions: Actions = {
@@ -63,10 +66,31 @@ export const actions: Actions = {
 		};
 		if (pass) update.passcodeHash = await hashSecret(pass);
 		if (removePass) update.passcodeHash = null;
+		if (isAdmin) update.loginToken = null; // admins sign in with their password only
 		db.update(schema.members).set(update).where(eq(schema.members.id, member.id)).run();
 		if ((pass || removePass) && member.id !== me?.id) revokeMemberSessions(member.id);
 		if (participates !== member.participates) touchDraw(party.id);
 		return { ok: true };
+	},
+	makeLink: (event) => {
+		const { member } = target(event);
+		if (member.isAdmin) return fail(400, { error: 'link_admin' });
+		db.update(schema.members)
+			.set({ loginToken: newToken() })
+			.where(eq(schema.members.id, member.id))
+			.run();
+		// a replaced link may have reached the wrong person: sign out whoever used it
+		if (member.loginToken) revokeMemberSessions(member.id);
+		return { link: true };
+	},
+	revokeLink: (event) => {
+		const { member } = target(event);
+		db.update(schema.members)
+			.set({ loginToken: null })
+			.where(eq(schema.members.id, member.id))
+			.run();
+		revokeMemberSessions(member.id);
+		return { link: true };
 	},
 	avatar: async (event) => {
 		const { member } = target(event);

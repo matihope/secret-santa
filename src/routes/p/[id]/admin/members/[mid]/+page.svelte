@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { page } from '$app/state';
 	import type { SubmitFunction } from '$app/forms';
 	import { m } from '#lib/paraglide/messages.js';
 	import { errorText } from '#lib/errors.ts';
 	import { fullName } from '#lib/names.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
+	import CopyButton from '#lib/components/CopyButton.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -16,6 +18,13 @@
 		() =>
 		async ({ update }) =>
 			update({ reset: false });
+	const link = $derived(member.loginToken ? `${page.url.origin}/l/${member.loginToken}` : '');
+	const confirming =
+		(text: string): SubmitFunction =>
+		({ cancel }) => {
+			if (!confirm(text)) cancel();
+			return async ({ update }) => update({ reset: false });
+		};
 </script>
 
 <a href="/p/{data.party.id}/admin" class="text-sm font-semibold text-ink-soft hover:text-ink"
@@ -152,6 +161,48 @@
 			{#if form?.ok}<p class="success" role="status">✓ {m.saved()}</p>{/if}
 		</form>
 	</section>
+
+	{#if !member.isAdmin}
+		<section class="card" aria-labelledby="link-title">
+			<h2 id="link-title" class="text-xl font-black text-pine">🔗 {m.login_link_title()}</h2>
+			<p class="mt-1 text-sm text-ink-soft">{m.login_link_help()}</p>
+			{#if link}
+				<div class="mt-4 flex flex-wrap items-center gap-2">
+					<input
+						class="input min-w-0 flex-1 font-mono text-sm"
+						readonly
+						value={link}
+						aria-label={m.login_link_title()}
+						onfocus={(e) => e.currentTarget.select()}
+					/>
+					<CopyButton text={link} label={m.copy()} />
+				</div>
+				<p class="mt-3 rounded-2xl border border-gold/50 bg-gold-2/15 p-3 text-sm">
+					⚠️ {m.login_link_private()}
+				</p>
+				<div class="mt-4 flex flex-wrap gap-2">
+					<form
+						method="POST"
+						action="?/makeLink"
+						use:enhance={confirming(m.login_link_confirm_new())}
+					>
+						<button class="btn-ghost btn-sm">{m.login_link_new()}</button>
+					</form>
+					<form
+						method="POST"
+						action="?/revokeLink"
+						use:enhance={confirming(m.login_link_confirm_off())}
+					>
+						<button class="btn-ghost btn-sm text-berry">{m.login_link_off()}</button>
+					</form>
+				</div>
+			{:else}
+				<form method="POST" action="?/makeLink" class="mt-4" use:enhance={keep}>
+					<button class="btn-pine">{m.login_link_create()}</button>
+				</form>
+			{/if}
+		</section>
+	{/if}
 
 	<form
 		method="POST"

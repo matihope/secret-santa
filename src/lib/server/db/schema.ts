@@ -41,6 +41,8 @@ export const members = sqliteTable(
 		lastName: text('last_name').notNull().default(''),
 		nickname: text('nickname').notNull().default(''),
 		passcodeHash: text('passcode_hash'),
+		/** Personal sign-in link token (`/l/<token>`); admin-created, never for party admins. */
+		loginToken: text('login_token').unique(),
 		wishlist: text('wishlist').notNull().default(''),
 		avatar: text('avatar'),
 		isAdmin: bool('is_admin').notNull().default(false),

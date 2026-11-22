@@ -368,6 +368,23 @@ if (!COMPOSE_ONLY) {
 		await settle(admin);
 		writeFileSync(join(TMP, `dark-${n}.png`), await admin.screenshot({ fullPage: true }));
 	}
+	// member editor with a personal link
+	await admin.goto(BASE + famParty.url + '/admin');
+	const editLink = 'a[href*="/admin/members/"]';
+	await admin
+		.locator('li')
+		.filter({ has: admin.locator(editLink) })
+		.filter({ hasNotText: '👑' })
+		.first()
+		.locator(editLink)
+		.click();
+	await admin.getByRole('button', { name: 'Create personal link' }).click();
+	await admin.getByRole('textbox', { name: 'Personal link' }).waitFor();
+	await settle(admin);
+	writeFileSync(join(TMP, 'dark-member.png'), await admin.screenshot({ fullPage: true }));
+	await admin.emulateMedia({ colorScheme: 'light' });
+	await settle(admin);
+	writeFileSync(join(TMP, 'light-member.png'), await admin.screenshot({ fullPage: true }));
 	await kasia.emulateMedia({ colorScheme: 'dark' });
 	await kasia.reload();
 	await kasia.getByRole('button', { name: /Unwrap/ }).click();

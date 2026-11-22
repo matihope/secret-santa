@@ -144,3 +144,14 @@ Chronological notes of what was built and why. Newest at the bottom. Agents: app
   while hidden, so edits survive hiding before Save.
 - Admin member edit page: same binding — hiding the wishlist after editing no longer drops the
   edit on Save.
+
+## 2026-11-22 — personal sign-in links (issue #1)
+
+- New `members.login_token` column (migration `0002_login_link`) and route `/l/[token]`: logs
+  the browser in as that member and redirects to the party page. Unknown/turned-off links show
+  "This link doesn't work any more"; misses are rate-limited.
+- Admin member page: "Personal link" card (not for party admins) — create, copy, renew, turn
+  off; renewing or turning off signs the member out everywhere. Members list shows 🔗.
+- Error page shows the message for `link_invalid` / `rate_limited`.
+- e2e: Celina's link signs a fresh browser in and reveals her draw; turning it off ends that
+  session and the link. Screenshot script also captures the member editor (light + dark).

@@ -64,7 +64,8 @@ export function publicMember(m: Member) {
 		avatar: m.avatar,
 		isAdmin: m.isAdmin,
 		participates: m.participates,
-		hasPasscode: !!m.passcodeHash
+		hasPasscode: !!m.passcodeHash,
+		hasLink: !!m.loginToken
 	};
 }
 export type PublicMember = ReturnType<typeof publicMember>;

@@ -106,3 +106,23 @@ Wishlists are a surprise for the giver, and phones get read over shoulders. Ever
 show someone's wishlist outside the reveal card hides it behind a button: admin lists
 (`Obscured`), the admin member editor, and the member's own profile (`/me`, "Reveal & edit").
 The own-profile editor starts open only when the wishlist is empty.
+
+## Personal sign-in links
+
+From GitHub issue #1: the organiser adds everyone, then sends each member a link that signs
+them straight in (`/l/<token>` → session cookie → `/p/<id>`), no code or passcode.
+
+- Opt-in per member: a link exists only after the admin clicks "Create personal link", so the
+  code + login flow stays the default and there is no setting for it.
+- The token (256 random bits, base64url) is stored **in plain text** in `members.login_token`
+  so the admin can copy it again later. Assignments sit in the same database unencrypted, so
+  hashing the token would not protect much and would make re-sending links annoying.
+- Never for party admins: they must sign in with their password. Promoting a member to admin
+  clears the link; `/l/` refuses admin members anyway.
+- "New link" and "Turn off link" revoke all the member's sessions — a link shared by mistake
+  may already have been used.
+- Sign-in on GET is fine here: link previews (messengers) only get a throwaway cookie and the
+  token stays valid. Misses are rate-limited like codes; the response sends
+  `Referrer-Policy: no-referrer`.
+- An admin could open a member's link and see their draw — the same power they already have
+  by resetting a passcode. The UI says not to; the token is never sent to non-admins.

@@ -44,7 +44,8 @@ before larger changes; append to the log when you finish a chunk of work.
 - `src/lib/rules/catalog.ts` — rule types for the statute (questionnaire + builder)
 - `src/lib/components/` — UI components (Logo, Countdown, Avatar, RuleBuilder, Obscured…)
 - `src/routes/` — `/` home, `/new` wizard, `/p/[id]` overview (+ code gate, reveal),
-  `/p/[id]/{join,login,me,admin,admin/members/[mid]}`, `/admin` site admin, `/uploads/[file]`
+  `/p/[id]/{join,login,me,admin,admin/members/[mid]}`, `/l/[token]` personal sign-in link,
+  `/admin` site admin, `/uploads/[file]`
 - Access checks: `src/lib/server/guards.ts` (`requireAccess` / `requireMember` / `requireAdmin`)
   — call one at the top of every party load/action.
 
@@ -55,6 +56,8 @@ before larger changes; append to the log when you finish a chunk of work.
 
 - All user-facing text goes through Paraglide (pl + en).
 - Never expose assignments to admins in the UI.
+- Personal links (`members.loginToken`): admin-only data, never in `publicMember` (only
+  `hasLink`); never for party admins; renewing/turning off revokes the member's sessions.
 - Wishlists in admin views are obscured until "Reveal" is clicked; the own wishlist on `/me`
   stays hidden behind "Reveal & edit" (open only when empty).
 - Logo lives in two places: `Logo.svelte` (animated) and `src/lib/assets/favicon.svg` (static
